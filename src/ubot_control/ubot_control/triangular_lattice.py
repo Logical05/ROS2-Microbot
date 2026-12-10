@@ -18,13 +18,15 @@ class TriangularLattice:
         center: tuple[float, float],
         participant_count: int,
         yaw_offset: float = 0.0,
-    ) -> tuple[tuple[float, float], float]:
+    ) -> tuple[tuple[float, float], float | None]:
         if slot_index < 0:
-            raise ValueError("slot_index must not be negative")
+            print(f"Warning: slot_index must not be negative ({slot_index})")
+            return ((center[0], center[1]), None)
         if participant_count <= slot_index:
-            raise ValueError(
-                f"participant_count must be greater than slot_index ({participant_count} <= {slot_index})"
+            print(
+                f"Warning: participant_count must be greater than slot_index ({participant_count} <= {slot_index})"
             )
+            return ((center[0], center[1]), None)
 
         geometries = self._edge_geometries(participant_count)
         midpoint, edge_yaw = geometries[slot_index]
