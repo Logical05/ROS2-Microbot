@@ -1,0 +1,99 @@
+<?xml version="1.0"?>
+<robot name="ubot"
+       xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <xacro:arg name="robot_namespace"
+               default="ubot" />
+    <xacro:property name="robot_namespace"
+                    value="$(arg robot_namespace)" />
+
+    <!-- Macros -->
+
+    <xacro:include filename="$(find ubot_description)/urdf/materials.xacro" />
+    <xacro:include filename="$(find ubot_description)/urdf/inertias.xacro" />
+    <xacro:include filename="$(find ubot_description)/urdf/ros2_control_diffdrive.xacro" />
+    <xacro:include filename="$(find ubot_description)/urdf/wheel.xacro" />
+
+    <!-- Base -->
+
+    <xacro:property name="body_mass"
+                    value="2.0" />
+    <xacro:property name="body_length"
+                    value="0.1" />
+
+    <xacro:macro name="body">
+        <origin xyz="0 0 0"
+                rpy="0 0 0" />
+        <geometry>
+            <box size="${body_length} ${body_length} ${body_length}" />
+        </geometry>
+    </xacro:macro>
+
+
+    <link name="body">
+        <visual>
+            <xacro:body />
+            <material name="white" />
+        </visual>
+        <collision>
+            <xacro:body />
+        </collision>
+        <xacro:inertial_box mass="${body_mass}"
+                            x="${body_length}"
+                            y="${body_length}"
+                            z="${body_length}">
+            <origin xyz="0 0 0"
+                    rpy="0 0 0" />
+        </xacro:inertial_box>
+    </link>
+
+    <gazebo reference="body">
+        <material>Gazebo/White</material>
+
+        <mu1>0.0</mu1>
+        <mu2>0.0</mu2>
+    </gazebo>
+
+    <!-- Wheels -->
+
+    <xacro:wheel link="body"
+                 prefix="left"
+                 reflect="1"
+                 offset_y="${body_length / 2}">
+        <material name="blueglow" />
+        <material>Gazebo/BlueGlow</material>
+    </xacro:wheel>
+
+    <xacro:wheel link="body"
+                 prefix="right"
+                 reflect="-1"
+                 offset_y="${body_length / 2}">
+        <material name="blue" />
+        <material>Gazebo/Blue</material>
+    </xacro:wheel>
+
+    <gazebo reference="left_wheel">
+        <mu1>1.5</mu1>
+        <mu2>1.5</mu2>
+    </gazebo>
+
+    <gazebo reference="right_wheel">
+        <mu1>1.5</mu1>
+        <mu2>1.5</mu2>
+    </gazebo>
+
+    <!-- Gazebo -->
+
+    <gazebo>
+        <plugin filename="gz-sim-odometry-publisher-system"
+                name="gz::sim::systems::OdometryPublisher">
+            <odom_frame>${robot_namespace}/odom</odom_frame>
+            <robot_base_frame>${robot_namespace}/body</robot_base_frame>
+            <odom_topic>/model/${robot_namespace}/odometry</odom_topic>
+            <tf_topic>/model/${robot_namespace}/tf</tf_topic>
+            <odom_publish_frequency>30</odom_publish_frequency>
+            <dimensions>2</dimensions>
+        </plugin>
+    </gazebo>
+
+</robot>

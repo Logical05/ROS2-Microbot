@@ -1,0 +1,21 @@
+/**:
+  ros__parameters:
+    detected_radius: 1.0
+
+    slot_claim_radius: 1.0
+    reservation_lease_seconds: 5.0
+    
+    influence_distance: 0.5
+    min_separation_distance: 0.35
+    attractive_gain: 1.0
+    repulsive_gain: 0.5
+    max_repulsive_force: 5.0
+    max_linear_velocity: 0.3
+    max_angular_velocity: 1.5
+    angular_gain: 2.0
+    position_tolerance: 0.01
+    yaw_tolerance: 0.05
+    
+    lattice_edge_length: 1.2
+    lattice_yaw: 0.0
+    

@@ -1,0 +1,83 @@
+<?xml version="1.0"?>
+<robot xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+    <!-- ================= WHEEL PARAMETERS ================= -->
+
+    <xacro:property name="wheel_mass"
+                    value="0.15" />     <!-- kg -->
+    <xacro:property name="wheel_radius"
+                    value="0.05" />  <!-- m -->
+    <xacro:property name="wheel_length"
+                    value="0.1" />  <!-- m -->
+
+
+    <!-- ================= WHEEL MACRO ================= -->
+
+    <!--
+        link      : parent link
+        prefix    : wheel name (left / right)
+        reflect   : wheel direction (1 / -1)
+        offset_x : X position
+        offset_y : Y position
+        offset_z : Z position
+    -->
+
+    <xacro:macro name="wheel"
+                 params="link='base_link' prefix='left' reflect offset_x=0 offset_y=0 offset_z=0 *color *gazebo_color">
+
+        <!-- Wheel shape -->
+        <xacro:macro name="shape">
+            <origin xyz="0 0 0"
+                    rpy="${pi / 2} 0 0" />
+            <geometry>
+                <cylinder length="${wheel_length}"
+                          radius="${wheel_radius}" />
+            </geometry>
+        </xacro:macro>
+
+        <!-- Flip wheel orientation for left/right -->
+        <xacro:property name="flip"
+                        value="1" />
+        <xacro:if value="${prefix == 'left'}">
+            <xacro:property name="flip"
+                            value="0" />
+        </xacro:if>
+
+        <!-- Wheel link -->
+        <link name="${prefix}_wheel">
+            <visual>
+                <xacro:shape />
+                <xacro:insert_block name="color" />
+            </visual>
+
+            <collision>
+                <xacro:shape />
+            </collision>
+
+            <!-- Wheel inertia -->
+            <xacro:inertial_cylinder mass="${wheel_mass}"
+                                     length="${wheel_length}"
+                                     radius="${wheel_radius}">
+                <origin xyz="0 0 0"
+                        rpy="${pi / 2} 0 0" />
+            </xacro:inertial_cylinder>
+        </link>
+
+        <!-- Wheel joint -->
+        <joint name="${prefix}_wheel_joint"
+               type="continuous">
+            <parent link="${link}" />
+            <child link="${prefix}_wheel" />
+            <origin xyz="${offset_x} ${reflect * (offset_y + (wheel_length / 2))} ${offset_z}"
+                    rpy="${flip * pi} 0 0" />
+            <axis xyz="0 ${reflect} 0" />
+        </joint>
+
+        <!-- Gazebo settings -->
+        <gazebo reference="${prefix}_wheel">
+            <xacro:insert_block name="gazebo_color" />
+        </gazebo>
+
+    </xacro:macro>
+
+</robot>
