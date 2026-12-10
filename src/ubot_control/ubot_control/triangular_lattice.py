@@ -22,7 +22,9 @@ class TriangularLattice:
         if slot_index < 0:
             raise ValueError("slot_index must not be negative")
         if participant_count <= slot_index:
-            raise ValueError(f"participant_count must be greater than slot_index ({participant_count} <= {slot_index})")
+            raise ValueError(
+                f"participant_count must be greater than slot_index ({participant_count} <= {slot_index})"
+            )
 
         geometries = self._edge_geometries(participant_count)
         midpoint, edge_yaw = geometries[slot_index]
